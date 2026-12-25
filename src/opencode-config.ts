@@ -94,5 +94,12 @@ export function buildOpenCodeConfig(model: ModelLike, opts: { systemPrompt?: str
     };
   }
 
+  // Headless turns should not spend model calls on titles: disable the
+  // title-generation agent. (omp needed PI_NO_TITLE=1 for the same reason.)
+  doc.agents = {
+    ...(doc.agents ?? {}),
+    title: { disabled: true },
+  };
+
   return JSON.stringify(doc, null, 2);
 }
