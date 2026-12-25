@@ -54,6 +54,19 @@ export function buildOpenCodeConfig(model: ModelLike, opts: { systemPrompt?: str
     model: `${providerId}/${model.model}`,
     // Server mode never updates; the check would probe the network.
     update: "disable",
+    // The actor is checkpointed per turn and every restore re-does startup
+    // discovery. Nothing in these lists exists in the actor, so discovery is
+    // pure cost under gVisor (the kagent-integrated MCP servers would be
+    // configured through kagent's own modelconfig pipeline, not here).
+    instructions: [],
+    skills: [],
+    commands: {},
+    // gVisor's filewatcher is expensive; the actor's workspace is quiescent
+    // between turns anyway.
+    watcher: false,
+    // Spawning language servers per prompt is pure cost in the headless actor;
+    // none of the source they index exists there.
+    lsp: false,
     // Server mode has nobody to answer a permission prompt, and the deny-all
     // fallback otherwise blocks every edit/bash. Allow the coding tools.
     permissions: [
