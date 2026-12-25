@@ -5,7 +5,7 @@ A [kagent](https://kagent.dev) **Bring-Your-Own-Agent (BYOA)** adapter that runs
 it over the A2A gRPC contract kagent requires. Sibling of
 [ca-omp](https://github.com/andreaswachs/ca-omp) (same BYOA wire contract, different
 harness) — the two are deployed side by side to compare harness performance under
-kagent.
+kagent: see [BENCHMARK.md](BENCHMARK.md) (**~2.7x faster per turn than omp**).
 
 ## What it does
 
