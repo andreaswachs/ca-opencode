@@ -211,9 +211,11 @@ export class OpenCodeRunner {
   private async runTurn(sessionId: string, message: string): Promise<TurnResult> {
     await this.ensureStarted();
     const events: RunnerEvent[] = [];
+    const t0 = Date.now();
 
     // 1. Idempotent session create/attach.
     await this.api("POST", "/api/session", { id: sessionId });
+    const tAttach = Date.now();
 
     // 2. Queue the prompt; the reply carries the user message id.
     const queued = await this.api<{ id: string; time: { created: number } }>(
@@ -222,15 +224,21 @@ export class OpenCodeRunner {
       { text: message },
       60_000,
     );
+    const tQueued = Date.now();
     events.push({ type: "prompt_queued", message_id: queued?.id });
 
     // 3. Long-poll until the session's agent stops.
     await this.api("POST", `/api/experimental/session/${sessionId}/wait`, undefined, TURN_TIMEOUT_MS);
+    const tWaitDone = Date.now();
 
     // 4. Read the transcript: messages after our user message.
     const messages = await this.api<OcMessage[]>(
       "GET",
       `/api/session/${sessionId}/message?order=asc&limit=200`,
+    );
+    const tRead = Date.now();
+    console.log(
+      `[turn] attach=${tAttach - t0}ms queued=${tQueued - tAttach}ms wait=${tWaitDone - tQueued}ms read=${tRead - tWaitDone}ms total=${tRead - t0}ms`,
     );
     const promptTime = queued?.time?.created ?? 0;
     const turnMessages = messages.filter(m => (m.time?.created ?? 0) >= promptTime);
