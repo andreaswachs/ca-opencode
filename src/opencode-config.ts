@@ -67,6 +67,11 @@ export function buildOpenCodeConfig(model: ModelLike, opts: { systemPrompt?: str
     // Spawning language servers per prompt is pure cost in the headless actor;
     // none of the source they index exists there.
     lsp: false,
+    // No timers/cron in the headless actor; kagent owns scheduling.
+    automations: false,
+    // Undo/revert snapshots are kagent-side (task history); OpenCode's
+    // per-step file snapshots only burn IO in the actor.
+    snapshots: false,
     // Server mode has nobody to answer a permission prompt, and the deny-all
     // fallback otherwise blocks every edit/bash. Allow the coding tools.
     permissions: [

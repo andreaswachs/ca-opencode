@@ -175,6 +175,26 @@ export class OpenCodeRunner {
     return `Basic ${Buffer.from(`opencode:${this.password}`).toString("base64")}`;
   }
 
+  /**
+   * Print the tail of OpenCode's own log file (XDG data/log) so per-phase
+   * server internals are visible in the actor's stdout. Best-effort.
+   */
+  private tailServerLog(): void {
+    try {
+      const { readFileSync, statSync, existsSync } = require("fs");
+      const { join } = require("path");
+      const logFile = join(this.opts.xdgData, "opencode", "log", "opencode.log");
+      if (!existsSync(logFile)) return;
+      const stat = statSync(logFile);
+      const start = Math.max(0, stat.size - 4096);
+      const text = readFileSync(logFile, { encoding: "utf8", start, end: stat.size });
+      const lines = text.split("\n").filter(Boolean).slice(-12);
+      for (const line of lines) console.log(`[oc-log] ${line.slice(0, 200)}`);
+    } catch {
+      // best-effort diagnostics
+    }
+  }
+
   private async api<T = any>(method: string, path: string, body?: unknown, timeoutMs = 30_000): Promise<T> {
     await this.ensureStarted();
     const res = await fetch(`${this.base}${path}`, {
@@ -240,6 +260,7 @@ export class OpenCodeRunner {
     console.log(
       `[turn] attach=${tAttach - t0}ms queued=${tQueued - tAttach}ms wait=${tWaitDone - tQueued}ms read=${tRead - tWaitDone}ms total=${tRead - t0}ms`,
     );
+    this.tailServerLog();
     const promptTime = queued?.time?.created ?? 0;
     const turnMessages = messages.filter(m => (m.time?.created ?? 0) >= promptTime);
 
