@@ -61,9 +61,6 @@ export function buildOpenCodeConfig(model: ModelLike, opts: { systemPrompt?: str
     instructions: [],
     skills: [],
     commands: {},
-    // gVisor's filewatcher is expensive; the actor's workspace is quiescent
-    // between turns anyway.
-    watcher: false,
     // Spawning language servers per prompt is pure cost in the headless actor;
     // none of the source they index exists there.
     lsp: false,

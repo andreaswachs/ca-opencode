@@ -105,6 +105,9 @@ export class OpenCodeRunner {
       OPENCODE_PASSWORD: this.password,
       OPENCODE_CONFIG_CONTENT: this.opts.configContent,
       OPENCODE_DISABLE_MODELS_FETCH: "1",
+      // gVisor's fs-event watchers are pure cost here; the actor's workspace
+      // is quiescent between turns (the supported switch, per server-process.ts).
+      OPENCODE_DISABLE_FILEWATCHER: "1",
       XDG_DATA_HOME: this.opts.xdgData,
       XDG_CONFIG_HOME: this.opts.xdgData,
       XDG_STATE_HOME: "/tmp/opencode-state",
